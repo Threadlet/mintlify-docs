@@ -1,11 +1,16 @@
 ---
-title: "Upload"
-description: "POST an energy bill PDF and get structured JSON back: retailer, account, billing period, every charge with its tariff rates, meter reads and validation issues."
+title: "Upload a bill: energy bill data extraction"
+sidebarTitle: "Upload"
+description: "Utility bill data extraction API. POST an energy bill PDF and get structured JSON back: retailer, account, billing period, every charge with its tariff rates, meter reads and validation issues."
 openapi: "POST /api/v2/public/bills/upload/"
 ---
-The bill upload endpoint accepts an energy bill PDF and returns structured billing data in a single request. Data will be validated on this endpoint in the pro plan. You send the file as `multipart/form-data`, and Termina extracts the retailer, account details, billing period, every charge line item with its tariff rates, and meter reads, then returns them as JSON alongside any validation issues that need review.
+The bill upload endpoint accepts an energy bill PDF and returns structured billing data in a single request. You send the file as `multipart/form-data`, and Termina extracts the retailer, account details, billing period, every charge line item with its tariff rates, and meter reads, then returns them as JSON alongside any issues the automated checks found.
 
-It works for Australian, New Zealand, British and United States electricity, gas, and LPG bills across all major retailers.
+It works for electricity, gas and LPG bills from Australian and New Zealand retailers.
+
+<Note>
+  The response is unvalidated: it has passed automated checks, but not Termina QC. Validated data is part of the Termina platform.
+</Note>
 
 ## Authentication
 
@@ -85,7 +90,7 @@ The response has three top-level fields:
 
 ## Common use cases
 
-* **Procurement and bill validation**: confirm a retailer has billed the correct rates against a contract.
+* **Contract checks**: compare the extracted rates with the rates in a retail contract.
 * **Tariff comparison**: extract current rates to benchmark against alternative offers.
 * **Emissions and AASB S2 reporting**: pull consumption and meter data as a structured input for Scope 2 reporting.
 * **Portfolio management**: ingest bills across multiple sites without manual data entry.
@@ -99,7 +104,7 @@ The response has three top-level fields:
   </Accordion>
 
   <Accordion title="Which energy types can the endpoint extract?">
-    Electricity, gas, and LPG bills. The extraction engine covers network charges, retail charges, environmental levies, market charges, and demand charges — with tariff rate steps and time-of-use breakdowns where present on the bill.
+    Electricity, gas, and LPG bills. The extraction engine covers network charges, retail charges, environmental levies, market charges, and demand charges, with tariff rate steps and time-of-use breakdowns where present on the bill.
   </Accordion>
 
   <Accordion title="What data fields are returned in the response?">
@@ -107,19 +112,19 @@ The response has three top-level fields:
   </Accordion>
 
   <Accordion title="Can the endpoint extract time-of-use tariff data?">
-    Yes. Where time-of-use pricing is present on the bill, Termina extracts peak, off-peak, and shoulder rates and consumption separately — including the tariff rate steps and the kWh consumed in each period. The response schema on this page has the full field reference.
+    Yes. Where time-of-use pricing is present on the bill, Termina extracts peak, off-peak, and shoulder rates and consumption separately, including the tariff rate steps and the kWh consumed in each period. The response schema on this page has the full field reference.
   </Accordion>
 
   <Accordion title="What happens if a bill cannot be fully parsed?">
-    The `energy_data` field returns `null` and `validation_issues` describes what went wrong. Partial extractions return the data that was successfully read along with warnings on uncertain fields — so you always know what you can trust and what needs review.
+    The `energy_data` field returns `null` and `validation_issues` describes what went wrong. Partial extractions return the data that was successfully read along with warnings on uncertain fields, so you always know what you can trust and what needs review.
   </Accordion>
 
-  <Accordion title="How does bill validation work?">
-    Every extraction runs built-in validation that cross-checks the extracted charges against the bill total, verifies billing period dates are consistent, flags unusually high or low usage, and checks that tariff rates fall within expected ranges for the retailer and region. Issues are returned in the `validation_issues` array.
+  <Accordion title="What automated checks run on each bill?">
+    Every extraction runs automated checks and returns anything it finds in `validation_issues`. The checks confirm that each charge's rate steps add up to the charge amount, that the charge lines add up to the bill total, that the billing period, issue and due dates are consistent, and that meter read consumption matches the reads. Bill extraction output is unvalidated: Termina QC is not applied. Validated data is part of the Termina platform.
   </Accordion>
 
   <Accordion title="How do I authenticate requests to this endpoint?">
-    Include your API key in the `X-API-Key` request header. You can generate a free key instantly — no credit card required. See the [quickstart](/quickstart) for authentication details and code examples.
+    Include your API key in the `X-API-Key` request header. You can generate a free key instantly, with no credit card required. See the [quickstart](/quickstart) for authentication details and code examples.
   </Accordion>
 
   <Accordion title="What is the rate limit on the bill upload endpoint?">

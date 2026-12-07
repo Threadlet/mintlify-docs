@@ -1,10 +1,12 @@
 ---
-title: "Quickstart: bill extraction API"
+title: "Invoice OCR API quickstart: extract an energy bill"
 sidebarTitle: "Quickstart"
-description: "Extract structured data from an energy bill in three steps, then use the NMI and usage it returns to find the site's cheapest business electricity rates. Free tier: 50 credits, no credit card."
+description: "An invoice OCR API built for energy bills: extract structured data from an electricity, gas or LPG bill in three steps, then use the NMI and usage it returns to find the site's cheapest business electricity rates. Free tier: 50 credits, no credit card."
 ---
 
 Extract structured data from an energy bill in three steps. You'll have clean JSON with the NMI, charges, tariff rates and 30+ other fields in seconds.
+
+If you're looking for an energy bill OCR API, this is it, and it does more than OCR: every charge comes back classified, with its rate steps, and the arithmetic is checked.
 
 <Info>
   **Looking for business electricity rates?** The [business electricity rates API](/rates/quickstart) needs no API key: one request returns the cheapest rates for any Australian postcode, network or NMI.
@@ -24,7 +26,7 @@ Sign up at [app.termina.io](https://app.termina.io) to generate your free API ke
 
 ## 2. Send your first bill
 
-POST an energy bill to the upload endpoint as `multipart/form-data`, with your key in the `X-API-Key` header. The API accepts electricity, gas and LPG bills from retailers across Australia, NZ, the UK, the USA and Canada.
+POST an energy bill to the upload endpoint as `multipart/form-data`, with your key in the `X-API-Key` header. The API accepts electricity, gas and LPG bills from Australian and New Zealand retailers.
 
 <CodeGroup>
   ```python Python
@@ -214,8 +216,8 @@ Not a developer? You can also upload bills directly through the dashboard: the s
     `energy_data` is `null` and `validation_issues` describes what went wrong. Partial extractions return the data that was read, with warnings on uncertain fields, so you always know what you can trust.
   </Accordion>
 
-  <Accordion title="How does bill validation work?">
-    Every extraction cross-checks the extracted charges against the bill total, verifies the billing period dates, flags unusually high or low usage, and checks tariff rates fall within expected ranges for the retailer and region. Issues are returned in `validation_issues`.
+  <Accordion title="What automated checks run on each bill?">
+    Every extraction runs automated checks and returns anything it finds in `validation_issues`. The checks confirm that each charge's rate steps add up to the charge amount, that the charge lines add up to the bill total, that the billing period, issue and due dates are consistent, and that meter read consumption matches the reads. Bill extraction output is unvalidated: Termina QC is not applied. Validated data is part of the Termina platform.
   </Accordion>
 
   <Accordion title="How do I authenticate API requests?">
