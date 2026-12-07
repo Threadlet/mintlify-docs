@@ -33,7 +33,7 @@ POST an energy bill to the upload endpoint as `multipart/form-data`, with your k
   import requests
 
   response = requests.post(
-      "https://termina.io/api/v2/public/bills/upload/",
+      "https://api.termina.com/api/v2/public/bills/upload/",
       headers={"X-API-Key": "YOUR_API_KEY"},
       files={"file": open("energy_bill.pdf", "rb")},
   )
@@ -48,7 +48,7 @@ POST an energy bill to the upload endpoint as `multipart/form-data`, with your k
   const form = new FormData();
   form.append("file", new Blob([fs.readFileSync("energy_bill.pdf")]), "energy_bill.pdf");
 
-  const response = await fetch("https://termina.io/api/v2/public/bills/upload/", {
+  const response = await fetch("https://api.termina.com/api/v2/public/bills/upload/", {
     method: "POST",
     headers: { "X-API-Key": "YOUR_API_KEY" },
     body: form,
@@ -59,7 +59,7 @@ POST an energy bill to the upload endpoint as `multipart/form-data`, with your k
   ```
 
   ```bash cURL
-  curl -X POST https://termina.io/api/v2/public/bills/upload/ \
+  curl -X POST https://api.termina.com/api/v2/public/bills/upload/ \
     -H "X-API-Key: YOUR_API_KEY" \
     -F "file=@energy_bill.pdf"
   ```
