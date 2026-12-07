@@ -62,6 +62,8 @@ Each page supports one of three ideas:
 - Bold for UI elements: click **Settings**.
 - Code formatting for file names, commands, paths, fields and code references.
 - No em dashes. Use a colon, a comma or a new sentence.
+- Write `\$` for a dollar sign in prose. Two `$` on one line render as LaTeX.
+- Don't write `{placeholder}` outside code. MDX evaluates braces as JavaScript and shows nothing. Use `[placeholder]`.
 
 ## Content boundaries
 
