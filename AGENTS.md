@@ -19,7 +19,7 @@ Each page supports one of three ideas:
 
 1. **Persistent:** a site's history stays in one place when it changes retailer.
 2. **Validated:** bills are read by AI, then checked by deterministic QC.
-3. **Yours to use:** an API delivers that data into your own warehouse or carbon accounting software.
+3. **Yours to use:** an API delivers that data into your own data warehouse or carbon accounting software.
 
 ## Terminology
 
@@ -32,6 +32,7 @@ Each page supports one of three ideas:
 | rates | prices (for market plans) | Rates are market plans anyone can compare |
 | billing period | bill, invoice (as a resource name) | Matches the API |
 | site | location, premises | Matches the API |
+| data warehouse | warehouse | Says what kind of warehouse |
 | Energy Data API | Termina API, platform API | One product name |
 | energy bill data extraction | AI-powered OCR, OCR tool | OCR is a search term, not what Termina does |
 
