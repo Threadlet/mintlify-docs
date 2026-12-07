@@ -47,7 +47,7 @@ Each page supports one of three ideas:
 
 ## Facts to keep consistent
 
-- **Bill extraction endpoint:** `POST https://termina.io/api/v2/public/bills/upload/`. No other host or path.
+- **Bill extraction endpoint:** `POST https://api.termina.com/api/v2/public/bills/upload/`. No other host or path. Don't use `termina.io` for any API, although it still works for existing integrations.
 - **Rates API and Energy Data API:** `https://api.termina.com/v1`.
 - **Authentication:** an `X-API-Key` header. Keys are generated at [app.termina.io](https://app.termina.io).
 - **Bill extraction coverage:** electricity, gas and LPG bills from retailers in Australia, New Zealand, the United Kingdom and the United States.

@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: Public API for programmatic access to Termina services.
 servers:
-- url: https://termina.io
+- url: https://api.termina.com
   description: Production
 paths:
   /api/v2/public/bills/upload/:
