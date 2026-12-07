@@ -38,6 +38,12 @@
             ]
           },
           {
+            "group": "Energy Data API",
+            "pages": [
+              "energy-data/quickstart"
+            ]
+          },
+          {
             "group": "Business electricity rates",
             "pages": [
               "rates/overview",

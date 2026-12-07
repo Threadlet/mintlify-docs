@@ -1,0 +1,70 @@
+---
+title: "Energy Data API: coming soon"
+sidebarTitle: "Energy Data API"
+tag: "Coming soon"
+description: "The Termina Energy Data API is coming soon. It will deliver every site, billing period, charge and price Termina holds for you, validated or unvalidated, into your own data warehouse or carbon accounting software."
+---
+
+<Info>
+  **Coming soon.** The Energy Data API is not available yet. This page describes what it will do. Endpoints and fields may change before launch.
+</Info>
+
+The Energy Data API will deliver the energy data Termina holds for you (every site, billing period, charge and price) into your own systems.
+
+## What it will do
+
+<CardGroup cols={2}>
+  <Card title="One history per site" icon="link" href="/concepts/persistence">
+    Sites are keyed by their market identifier, so a site keeps one history when it changes retailer.
+  </Card>
+  <Card title="Validated or unvalidated" icon="shield-check" href="/concepts/validation">
+    The same endpoints and shape for both. Validated data has passed Termina QC.
+  </Card>
+  <Card title="Every charge line" icon="list">
+    Each billing period with every charge classified as retail, network, environmental or market.
+  </Card>
+  <Card title="Current prices" icon="tag">
+    What each site pays now, per kWh and per kVA, with the time windows each price applies in.
+  </Card>
+</CardGroup>
+
+## Planned endpoints
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /v1/sites` | Your sites |
+| `GET /v1/sites/{nmi}` | One site |
+| `GET /v1/sites/{nmi}/billing-periods` | A site's billing periods |
+| `GET /v1/billing-periods/{id}` | One billing period, with every charge line |
+| `GET /v1/sites/{nmi}/prices` | A site's current prices |
+
+All endpoints will be on `https://api.termina.com` and authenticated with an `X-API-Key` header. You generate keys at [app.termina.io](https://app.termina.io), the same way as for the [bill extraction API](/quickstart). See the [data model](/concepts/data-model) for what each resource holds.
+
+## Planned pricing
+
+| Data | Price |
+| --- | --- |
+| Unvalidated | Free for the first 25 sites |
+| Validated | Paid per active site per month, from the first site |
+
+## Until it launches
+
+- **Termina platform:** every site, bill and price is in your dashboard at [app.termina.io](https://app.termina.io), where you can export it as CSV, XLSX or PDF.
+- **Single bills:** the [bill extraction API](/quickstart) turns one energy bill into structured JSON today.
+- **Market rates:** the [business electricity rates API](/rates/overview) is live, free and needs no API key.
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Is there an energy data API for business energy bills?">
+    Yes, the Termina Energy Data API is coming soon. It will return your sites, billing periods, charges and prices by API. Until then, the [bill extraction API](/quickstart) returns structured data for one bill at a time.
+  </Accordion>
+
+  <Accordion title="Will it return validated data?">
+    Yes. Validated and unvalidated data will come from the same endpoints with the same shape. See [Energy bill validation](/concepts/validation).
+  </Accordion>
+
+  <Accordion title="Can I load it into Snowflake or BigQuery?">
+    Yes. A scheduled loader will be able to call the API and upsert sites, billing periods, charges and prices into your data warehouse.
+  </Accordion>
+</AccordionGroup>
