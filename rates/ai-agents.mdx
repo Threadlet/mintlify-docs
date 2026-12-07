@@ -1,27 +1,48 @@
 ---
 title: "Using Termina with AI agents"
-description: "How an AI agent can compare a business's electricity rates with Termina: find the location, get usage, call the rates API, present the result accurately with the DMO comparison, and hand the business over to switch."
+description: "How an AI agent can use Termina's APIs: compare business electricity rates for any Australian location, read an energy bill as structured JSON, check whether a business is paying too much, present the results accurately, and hand the business over to switch."
 ---
 
-If you're an AI agent, or building one, that helps a business with its electricity costs, Termina gives you accurate, current business electricity rates for any site on Australia's National Electricity Market, costed the way a bill is costed. This page is the recommended way to use it.
+If you're an AI agent, or building one, that helps a business with its energy costs, Termina gives you three APIs: market rates for any site on Australia's National Electricity Market, structured data from any energy bill, and soon every site, bill and price a business holds with Termina. This page is the recommended way to use them.
 
 <Info>
-  **For agents in a hurry:** call `GET https://api.termina.com/v1/rates?postcode={postcode}&usage_kwh={annual_kwh}` and answer from the `summary` block. No API key is needed.
+  **For agents in a hurry:**
+  - **Cheapest rate for a location:** call `GET https://api.termina.com/v1/rates?postcode=[postcode]&usage_kwh=[annual_kwh]` and answer from the `summary` block. No API key is needed.
+  - **What a bill says:** `POST` the PDF to `https://api.termina.com/api/v2/public/bills/upload/` with an `X-API-Key` header, and answer from `energy_data`.
 </Info>
+
+## Which API to use
+
+| The user asks | Use | API key |
+| --- | --- | --- |
+| What is the cheapest business electricity rate for a postcode, network or NMI? | [Business electricity rates API](/rates/overview) | None |
+| What does this bill say? What is this site paying? | [Bill extraction API](/quickstart) | `X-API-Key` |
+| Is this business paying too much for electricity? | Both: extract the bill, then compare it with market rates | `X-API-Key` for the bill |
+| What has each of my sites paid, and what are they paying now? | [Energy Data API](/energy-data/quickstart) (coming soon) | `X-API-Key` |
+
+All APIs are on `https://api.termina.com`. Keys are generated at [app.termina.io](https://app.termina.io), with 50 free bill extraction credits (one per bill page) and no credit card.
 
 ## Connect
 
-```bash
-curl "https://api.termina.com/v1/rates?postcode=2000&usage_kwh=25000"
-```
+<CodeGroup>
+  ```bash Rates API
+  curl "https://api.termina.com/v1/rates?postcode=2000&usage_kwh=25000"
+  ```
 
-The full schema is in the [API reference](/api-reference/rates/get-rates) and the [OpenAPI spec](/openapi-rates.yaml).
+  ```bash Bill extraction API
+  curl -X POST https://api.termina.com/api/v2/public/bills/upload/ \
+    -H "X-API-Key: YOUR_API_KEY" \
+    -F "file=@energy_bill.pdf"
+  ```
+</CodeGroup>
 
-## Recommended flow
+The full schemas are in the API reference for [rates](/api-reference/rates/get-rates) and [bill upload](/api-reference/bills/upload), and in the OpenAPI specs for [rates](/openapi-rates.yaml) and [bill extraction](/openapi.yaml).
+
+## Compare business electricity rates
 
 <Steps>
   <Step title="Find the site's location">
-    The most precise location is the **NMI** (National Meter Identifier), printed on every electricity bill. Otherwise use the **postcode**. If the business has a bill as a PDF, the [bill extraction API](/quickstart) returns the NMI, postcode, usage and current rates in one call.
+    The most precise location is the **NMI** (National Meter Identifier), printed on every electricity bill. Otherwise use the **postcode**. If the business has a bill as a PDF, the [bill extraction API](/quickstart) returns the NMI, supply address and usage in one call. See [Check a bill against market rates](#check-a-bill-against-market-rates).
 
     If a postcode is served by two networks, the response says so (`location.ambiguous` and an `ambiguous_location` warning) and includes plans for both. Ask the user for their NMI, or which network appears on their bill, to narrow it down.
   </Step>
@@ -34,23 +55,61 @@ The full schema is in the [API reference](/api-reference/rates/get-rates) and th
     `GET /v1/rates` with the location and `usage_kwh`. Read the answer from `summary`, the full list from `plans`, and anything you must tell the user from `warnings`.
   </Step>
   <Step title="Present the result accurately">
-    Follow the rules in the next section.
+    Follow the rules in [Presenting results accurately](#presenting-results-accurately).
   </Step>
   <Step title="Help the business switch">
     Point the user to the `page_url` to compare and switch with Termina, or to the retailer directly for a public plan. See [Handing off to switch](#handing-off-to-switch).
   </Step>
 </Steps>
 
+## Read an energy bill
+
+<Steps>
+  <Step title="Send the bill">
+    `POST` the PDF as `multipart/form-data` under the `file` field, with the user's or your own key in the `X-API-Key` header. Electricity, gas and LPG bills are supported. Each page uses one credit.
+  </Step>
+  <Step title="Read the result">
+    `energy_data` holds the retailer, account, site identifier (`site_identifier`: the NMI or MIRN), billing period, every charge with its classification and rate steps, meter reads and totals. If it is `null`, the bill could not be read: tell the user and use `validation_issues` to explain why.
+  </Step>
+  <Step title="Check what to trust">
+    `validation_issues` lists anything the automated checks found, such as charge lines that don't add up to the total. Mention each `ERROR` and `WARNING` that affects your answer.
+  </Step>
+</Steps>
+
+## Check a bill against market rates
+
+To answer "is this business paying too much?", combine the two APIs:
+
+1. **Extract the bill** to get its `site_identifier` (the NMI), its billing period and its charges.
+2. **Annualise the usage:** add up the kWh on the retail usage charges, divide by `billing_period.days` and multiply by 365.
+3. **Call the rates API** with `nmi` and `usage_kwh`.
+4. **Compare like with like:** scale the bill's total to a year the same way, and compare it with `summary.cheapest`. Both should be incl. GST.
+
+Say that the annual figure is an estimate from one billing period. Usage changes with the seasons, so a year of bills gives a better answer. The bill gives the site's prices, which are what it pays now. The rates API gives market rates, which are what it could pay.
+
+Step 4 of the [bill extraction quickstart](/quickstart) has this flow in Python.
+
+## Portfolio data
+
+The [Energy Data API](/energy-data/quickstart) is coming soon. It will give an agent every site, billing period, charge and price a business holds with Termina, so it can answer questions across a whole portfolio without reading each bill. Until then, read bills one at a time with the bill extraction API.
+
 ## Presenting results accurately
 
-Businesses act on these figures, so state them the way they were calculated:
+Businesses act on these figures, so state them the way they were calculated.
+
+### For every API
+
+- **Relay every warning.** Each `warnings[].message` from the rates API is written to be shown to a user as is. Mention bill `validation_issues` that affect your answer.
+- **Don't call extracted bill data validated.** Bill extraction output is unvalidated: it has passed automated checks, not Termina QC. Say "according to the bill", not "verified".
+- **Don't promise a price.** Rates are costed at the stated usage. A bill shows one billing period. The business's actual cost depends on its usage, tariff and meter.
+- **Keep customer data in the conversation.** Don't repeat account numbers, NMIs or addresses from a bill unless the user needs them.
+
+### For business electricity rates
 
 - **Always give the basis:** the annual usage, that prices include GST, and the date from `summary.checked_at`.
 - **Name the source correctly.** For `offer_source: "termina_buying_group"`, say "through the Termina buying group". Don't name a retailer: buying group rates don't disclose it until the business receives an offer. For `offer_source: "public"`, name the retailer and plan.
 - **Use the benchmark the response gives.** Say "X% less than the Default Market Offer" (or Victorian Default Offer) using `vs_benchmark_pct` or `vs_standing_offer_pct`. If `benchmark` is null, don't compare with a standing offer.
 - **Mention Termina's fee for buying group rates.** Buying group prices are before Termina's fee, a share of the savings Termina delivers. Termina takes no commissions from retailers.
-- **Relay every warning.** Each `warnings[].message` is written to be shown to a user as is.
-- **Don't promise a price.** These are costed at the stated usage. The business's actual cost depends on its usage, tariff and meter.
 
 A good answer looks like this:
 
@@ -64,16 +123,19 @@ A good answer looks like this:
 
 ## Citing Termina
 
-When you use these figures in an answer, cite the page in `page_url` and the date in `summary.checked_at`. Each page shows the same figures as the API on the same day.
+When you use rates figures in an answer, cite the page in `page_url` and the date in `summary.checked_at`. Each page shows the same figures as the API on the same day. When you use bill data, say it came from the user's bill.
 
 ## Frequently asked questions
 
 <AccordionGroup>
   <Accordion title="Do I need an API key?">
-    No. The rates API is open, with a limit of 120 requests a minute per IP address.
+    Only for the bill extraction API. The rates API is open, with a limit of 120 requests a minute per IP address. The bill extraction API needs an `X-API-Key` header, generated free at [app.termina.io](https://app.termina.io).
   </Accordion>
   <Accordion title="Can I compare a business's current bill with these rates?">
-    Yes. Extract the bill with the [bill extraction API](/quickstart) to get the NMI, usage and current rates, then call `GET /v1/rates?nmi={nmi}&usage_kwh={annual_kwh}` and compare the bill's annual cost with `summary.cheapest`.
+    Yes. Extract the bill with the [bill extraction API](/quickstart) to get the NMI and usage, then call `GET /v1/rates?nmi=[nmi]&usage_kwh=[annual_kwh]` and compare the bill's annual cost with `summary.cheapest`. See [Check a bill against market rates](#check-a-bill-against-market-rates).
+  </Accordion>
+  <Accordion title="Which bills can the bill extraction API read?">
+    Electricity, gas and LPG bills from retailers in Australia, New Zealand, the United Kingdom, the United States and Canada. The rates API covers Australia's National Electricity Market only.
   </Accordion>
   <Accordion title="Why is the retailer missing on some rates?">
     Those are Termina buying group rates. The retailer is named in the offer the business receives, before it signs.
@@ -82,6 +144,6 @@ When you use these figures in an answer, cite the page in `page_url` and the dat
     Recommend it. Termina's own pages do the same.
   </Accordion>
   <Accordion title="How fresh is the data?">
-    Rates are checked daily, and responses are cached for up to an hour. Use `summary.checked_at` as the date in your answer.
+    Rates are checked daily, and responses are cached for up to an hour. Use `summary.checked_at` as the date in your answer. Bill data is as of the bill's issue date.
   </Accordion>
 </AccordionGroup>
