@@ -1,0 +1,122 @@
+---
+title: "Energy bill validation"
+sidebarTitle: "Validation"
+description: "Termina checks every charge on an energy bill against the published network tariff and the contracted rate, so it tells you whether a bill is right, not only what it says. How validation works and how validated data differs from unvalidated data."
+---
+
+Termina checks every charge against the published network tariff and the contracted rate, so it tells you whether a bill is right, not only what it says.
+
+Validated data has been through three stages: AI extraction, deterministic rules and QC. Data that has not been through QC is called unvalidated, and has the same fields and shape.
+
+## How a bill becomes validated
+
+<Steps>
+  <Step title="AI extraction">
+    AI that knows energy billing reads any retailer's layout and labels each charge: energy, network, demand, environmental or market.
+  </Step>
+  <Step title="Deterministic rules">
+    Rules check the arithmetic and the tariff logic. Quantity times rate must reproduce each amount, and the charge lines must sum to the bill total.
+  </Step>
+  <Step title="Checks against the tariff and the contract">
+    Each charge is compared with what it should be: the published network tariff for the site and the rate in the site's retail contract.
+  </Step>
+  <Step title="QC">
+    QC confirms the record before it is marked validated.
+  </Step>
+</Steps>
+
+## Validated and unvalidated data
+
+| | Unvalidated | Validated |
+| --- | --- | --- |
+| Fields and shape | Same | Same |
+| AI extraction | Yes | Yes |
+| Arithmetic checks | Yes | Yes |
+| Checked against the network tariff and the contracted rate | No | Yes |
+| QC | No | Yes |
+| Use it for | Prototyping and exploring | Reporting, reconciliation and decisions |
+
+The [bill extraction API](/quickstart) returns unvalidated data. Validated data comes from the Termina platform and the Energy Data API.
+
+## What a validated record adds
+
+Line-item bill readers tell you what a bill says. A validated energy record has five more properties.
+
+### Classified
+
+Every charge is mapped to one standard category and name, whatever the retailer calls it. "Peak Energy", "Usage - Peak" and "Pk kWh" all become a retail peak usage charge, so you can compare sites and retailers.
+
+### Reconciled
+
+Quantity times rate equals the amount on every line, and the lines sum to the total. A misread digit breaks the arithmetic and is caught.
+
+### Checked
+
+Each charge is compared with what it should be: the published network tariff and the contracted rate. This is the property line-item readers cannot offer, because they hold neither the tariff nor the contract.
+
+### Connected
+
+Each billing period is tied to the site by its market identifier, so the history survives a change of retailer. See [Persistence across retailers](/concepts/persistence).
+
+### Derived
+
+Termina works out the site's current prices per kWh and per kVA, with their time windows. No single bill states them.
+
+## Worked example: one bill, three ways
+
+The same synthetic electricity bill, read three ways.
+
+<Tabs>
+  <Tab title="OCR text">
+    ```text
+    Peak Energy   2,412.0 kWh @ 31.20c   $752.54
+    Off Peak      3,108.5 kWh @ 18.40c   $571.96
+    Network Demand  86.0 kVA @ $14.10    $1,212.60
+    Supply Charge   31 days @ $2.45      $75.95
+    Total (ex GST)                       $2,613.05
+    ```
+  </Tab>
+  <Tab title="Line items">
+    | Description | Quantity | Rate | Amount |
+    | --- | --- | --- | --- |
+    | Peak Energy | 2,412.0 kWh | 31.20 c/kWh | $752.54 |
+    | Off Peak | 3,108.5 kWh | 18.40 c/kWh | $571.96 |
+    | Network Demand | 86.0 kVA | $14.10/kVA | $1,212.60 |
+    | Supply Charge | 31 days | $2.45/day | $75.95 |
+  </Tab>
+  <Tab title="Termina record">
+    | Category | Standard name | Quantity | Rate | Amount | Reconciled | Checked |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | Retail | Peak usage | 2,412.0 kWh | 31.20 c/kWh | $752.54 | Yes | Matches contract |
+    | Retail | Off-peak usage | 3,108.5 kWh | 18.40 c/kWh | $571.96 | Yes | Matches contract |
+    | Network | Demand | 86.0 kVA | $14.10/kVA | $1,212.60 | Yes | Matches network tariff |
+    | Retail | Supply | 31 days | $2.45/day | $75.95 | Yes | Matches contract |
+
+    Site `EXAMPLE001`, billing period 1 to 31 March, current retailer Retailer B. Lines sum to the $2,613.05 total.
+  </Tab>
+</Tabs>
+
+| Question | OCR text | Line items | Termina record |
+| --- | --- | --- | --- |
+| What does the page say? | Yes | Yes | Yes |
+| What was I charged? | No | Yes | Yes |
+| Does the arithmetic hold? | No | No | Yes |
+| Was I charged the right rate? | No | No | Yes |
+| What is the site paying now? | No | No | Yes |
+| How has the site changed since its last retailer? | No | No | Yes |
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="What is energy bill validation?">
+    Energy bill validation checks that a bill is right, not only what it says. Termina reconciles every line, compares each charge with the published network tariff and the contracted rate, and confirms the result in QC.
+  </Accordion>
+
+  <Accordion title="Is bill validation the same as a utility bill audit?">
+    It covers the same ground for every bill, every month. A utility bill audit usually looks back over past bills once. Termina validates each bill as it arrives, so errors are found while they are recent.
+  </Accordion>
+
+  <Accordion title="Does the bill extraction API return validated data?">
+    No. The bill extraction API returns unvalidated data. It runs automated checks and reports what they find in `validation_issues`, but Termina QC is not applied.
+  </Accordion>
+</AccordionGroup>

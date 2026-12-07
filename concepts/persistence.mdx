@@ -1,0 +1,53 @@
+---
+title: "Persistence across retailers: one history per site"
+sidebarTitle: "Persistence"
+description: "Termina keys every site by its market identifier (NMI, ICP or MIRN), so a site keeps one continuous history of billing periods, charges and prices when it changes retailer."
+---
+
+A site keeps one continuous history in Termina when it changes retailer. Termina keys each site by its market identifier (NMI, ICP or MIRN), and treats the current retailer as an attribute of the site, not part of its identity.
+
+## Why it matters
+
+A retailer's portal shows only the bills that retailer issued. Change retailer and the history splits across two portals, two account numbers and two bill layouts. Year-on-year comparisons, emissions baselines and contract reviews all need the whole history.
+
+Termina joins the history on the identifier the network assigns, which never changes when the retailer does.
+
+## Worked example: a mid-month switch
+
+A site with NMI `EXAMPLE001` moves from Retailer A to Retailer B on 15 March. Each retailer sends a bill for March.
+
+| Billing period | Retailer | Start | End | Site |
+| --- | --- | --- | --- | --- |
+| 1 | Retailer A | 1 March | 14 March | `EXAMPLE001` |
+| 2 | Retailer B | 15 March | 31 March | `EXAMPLE001` |
+
+Both billing periods belong to the same site. March is complete, with no gap and no overlap, and the site's current retailer changes to Retailer B.
+
+### What stays the same
+
+- The site and its market identifier
+- The supply address and the network
+- Every earlier billing period, charge and price
+- Network charges, which are set by the network, not the retailer
+
+### What changes
+
+- The site's current retailer
+- The account number, which belongs to the retailer
+- Retail charges and the site's prices, from the first day with Retailer B
+- The bill layout, which Termina maps to the same standard charge categories
+
+## What persistence does not cover
+
+Persistence means one history across retailers. A new meter connection with a new market identifier is a new site.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Data model" icon="sitemap" href="/concepts/data-model">
+    Sites, billing periods, charges and prices.
+  </Card>
+  <Card title="Energy bill validation" icon="shield-check" href="/concepts/validation">
+    How each billing period is checked before it is validated.
+  </Card>
+</CardGroup>

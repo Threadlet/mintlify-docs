@@ -1,0 +1,91 @@
+---
+title: "Energy bill OCR versus structured extraction"
+sidebarTitle: "Beyond OCR"
+description: "Energy bill OCR returns text. Termina returns structured, classified and checked energy data. How invoice OCR fails on energy bills, and how Termina compares with generic OCR and general document AI such as AWS Textract and Google Document AI."
+---
+
+OCR reads the characters on a page. Termina understands the bill. If you are searching for an energy bill OCR API, this is it, and it does more than OCR.
+
+Termina combines AI that knows energy billing, deterministic rules that check the arithmetic and tariff logic, and QC that confirms the result.
+
+## What OCR does well
+
+OCR turns an image of a page into text with positions. For a clean, single-page document with a fixed layout, that is often enough: you know where each field sits, so you can read it.
+
+## Four ways OCR fails on energy bills
+
+<AccordionGroup>
+  <Accordion title="Multi-page charge tables">
+    Charges run across pages, with subtotals, carried-forward lines and repeated headers. OCR returns the text of each page. It does not know which lines are charges, which are subtotals, or where a table continues.
+  </Accordion>
+  <Accordion title="Demand and time-of-use lines">
+    One bill can have peak, off-peak and shoulder usage, a demand charge in kW or kVA, and rates that change part way through the billing period. OCR returns the numbers but not what each one measures or which time window it applies to.
+  </Accordion>
+  <Accordion title="Reissued bills">
+    Retailers reissue bills with corrections, credits and rebills. OCR treats a reissued bill as a new document. It cannot tell you that it replaces an earlier one.
+  </Accordion>
+  <Accordion title="Totals that do not reconcile">
+    A misread digit produces a total that no longer matches the lines. OCR cannot tell a misread digit from a real one, so the error flows into your system.
+  </Accordion>
+</AccordionGroup>
+
+## Three layers
+
+| Layer | What it does | What OCR alone misses |
+| --- | --- | --- |
+| AI extraction | Reads any retailer layout and labels each charge: energy, network, demand, environmental or market | OCR returns text and positions, not meaning |
+| Deterministic rules | Quantity times rate equals amount, lines sum to the total, and tariff and period logic holds | OCR cannot tell a misread digit from a real one |
+| QC | Confirms the record before it is marked validated | No equivalent |
+
+## Comparison
+
+| | Generic OCR | General document AI | Termina unvalidated | Termina validated |
+| --- | --- | --- | --- | --- |
+| Output | Text and positions | Key-value pairs and tables | Structured energy JSON | Structured energy record |
+| Energy fields (NMI, MIRN, tariff, time-of-use, demand) | No | Only with custom training | Yes | Yes |
+| Each charge classified | No | No | Yes | Yes |
+| Arithmetic checked | No | No | Yes | Yes |
+| Checked against the network tariff and the contracted rate | No | No | No | Yes |
+| QC | No | No | No | Yes |
+| Tied to a site across retailers | No | No | No | Yes |
+
+The [bill extraction API](/quickstart) returns Termina unvalidated data. See [Energy bill validation](/concepts/validation) for what validated adds.
+
+## Supported bill types
+
+| Bill type | Charge categories | Fields extracted |
+| --- | --- | --- |
+| Electricity | Network, retail, environmental, market and demand charges | kWh usage, peak, off-peak and shoulder, demand kW, tariff rate steps, time-of-use breakdowns |
+| Gas | Network, retail and environmental charges | MJ usage, meter reads, daily supply charges |
+| LPG | Supply and delivery charges | Volume, unit rates, delivery fees |
+| Embedded networks | On-supply charges, common area | kWh usage, embedded tariff rates |
+
+Bills from retailers in Australia, New Zealand, the United Kingdom and the United States are supported.
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Is there a free energy bill OCR API?">
+    Yes. Termina's bill extraction API includes 50 free credits, one per bill page, with no credit card. Sign up at [app.termina.io](https://app.termina.io), get an API key and follow the [quickstart](/quickstart).
+  </Accordion>
+
+  <Accordion title="How accurate is energy bill OCR?">
+    Accuracy depends on what you check, not only what you read. Every Termina extraction runs automated checks: rate steps must add up to each charge, and charge lines must add up to the bill total. Anything that fails is returned in `validation_issues`, so you know which fields to trust.
+  </Accordion>
+
+  <Accordion title="How is Termina different from AWS Textract for energy bills?">
+    Textract is a general-purpose document service that returns text, key-value pairs and tables, so you still build the parsing, checks and storage. Termina is built for energy bills: one POST returns structured JSON with energy fields such as the NMI, tariff rates and time-of-use breakdowns. There are no S3 buckets, IAM roles or post-processing to set up.
+  </Accordion>
+
+  <Accordion title="How is Termina different from Google Document AI?">
+    Google Document AI offers a general invoice processor with no energy bill schema. Termina extracts energy fields (NMI, MIRN, tariff structures, time-of-use splits, retailer details) out of the box, with no GCP setup, model training or custom post-processing.
+  </Accordion>
+
+  <Accordion title="Do I need to train a model for my energy bills?">
+    No. Termina's extraction schema works with every supported retailer out of the box. There is no training step, no sample upload and no configuration.
+  </Accordion>
+
+  <Accordion title="Does Termina store my bill data?">
+    Yes. Every bill you process is in your [Termina dashboard](https://app.termina.io), where you can search, filter and export it as CSV, XLSX or PDF.
+  </Accordion>
+</AccordionGroup>
