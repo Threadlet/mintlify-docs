@@ -51,7 +51,7 @@ Each page supports one of three ideas:
 - **Rates API and Energy Data API:** `https://api.termina.com/v1`.
 - **Authentication:** an `X-API-Key` header. Keys are generated at [app.termina.io](https://app.termina.io).
 - **Bill extraction coverage:** electricity, gas and LPG bills from retailers in Australia, New Zealand, the United Kingdom and the United States.
-- **Free tier:** 50 bill extraction credits, no credit card.
+- **Free tier:** 50 bill extraction credits, no credit card. One credit processes one bill page.
 
 ## Style
 

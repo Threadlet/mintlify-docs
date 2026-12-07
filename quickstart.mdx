@@ -201,7 +201,7 @@ Not a developer? You can also upload bills directly through the dashboard: the s
   </Accordion>
 
   <Accordion title="How long does extraction take?">
-    Most bills are processed in under 3 seconds. Complex multi-page bills or low-quality scans may take slightly longer. The API responds synchronously, with no polling or webhooks required.
+    The API responds synchronously: the structured bill comes back in the same request, with no polling or webhooks required. Multi-page bills and low-quality scans take longer than short digital PDFs.
   </Accordion>
 
   <Accordion title="Which energy types can the API extract?">
@@ -225,7 +225,7 @@ Not a developer? You can also upload bills directly through the dashboard: the s
   </Accordion>
 
   <Accordion title="What are the rate limits?">
-    Free tier accounts can process up to 50 bills in total. Pro accounts have configurable rate limits based on your plan. The API returns a `429` status code with a `Retry-After` header if you exceed your limit.
+    Free tier accounts can process up to 50 bill pages in total, one credit per page. Pro accounts have configurable rate limits based on your plan. The API returns a `429` status code with a `Retry-After` header if you exceed your limit.
   </Accordion>
 
   <Accordion title="Can I find cheaper electricity rates for the bill's site?">
