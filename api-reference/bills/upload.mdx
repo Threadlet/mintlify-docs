@@ -6,7 +6,7 @@ openapi: "POST /api/v2/public/bills/upload/"
 ---
 The bill upload endpoint accepts an energy bill PDF and returns structured billing data in a single request. You send the file as `multipart/form-data`, and Termina extracts the retailer, account details, billing period, every charge line item with its tariff rates, and meter reads, then returns them as JSON alongside any issues the automated checks found.
 
-It works for electricity, gas and LPG bills from Australian and New Zealand retailers.
+It works for Australian, New Zealand, British and United States electricity, gas, and LPG bills across all major retailers.
 
 <Note>
   The response is unvalidated: it has passed automated checks, but not Termina QC. Validated data is part of the Termina platform.

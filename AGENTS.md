@@ -50,7 +50,7 @@ Each page supports one of three ideas:
 - **Bill extraction endpoint:** `POST https://termina.io/api/v2/public/bills/upload/`. No other host or path.
 - **Rates API and Energy Data API:** `https://api.termina.com/v1`.
 - **Authentication:** an `X-API-Key` header. Keys are generated at [app.termina.io](https://app.termina.io).
-- **Bill extraction coverage:** electricity, gas and LPG bills from Australian and New Zealand retailers.
+- **Bill extraction coverage:** electricity, gas and LPG bills from retailers in Australia, New Zealand, the United Kingdom and the United States.
 - **Free tier:** 50 bill extraction credits, no credit card.
 
 ## Style
