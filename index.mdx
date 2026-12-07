@@ -13,8 +13,8 @@ description: "Termina is your persistent, validated source of truth for energy. 
   <Card title="Validated" icon="shield-check" href="/concepts/validation">
     Bills are read by AI, then checked by deterministic rules and QC.
   </Card>
-  <Card title="Yours to use" icon="database">
-    An API delivers the data into your own data warehouse or carbon accounting software.
+  <Card title="Yours to use" icon="database" href="/energy-data/quickstart">
+    The Energy Data API (coming soon) delivers the data into your own data warehouse or carbon accounting software.
   </Card>
 </CardGroup>
 
@@ -35,7 +35,7 @@ Most bill reading products stop at line items. They tell you what a bill says. T
 | Product | What it does | Who it's for | Cost |
 | --- | --- | --- | --- |
 | Termina platform | Holds every site, bill and price for your portfolio, at [app.termina.io](https://app.termina.io) | Finance, procurement and sustainability teams | Free, unlimited sites |
-| Energy Data API | Reads your sites, billing periods, charges and prices | Data and engineering teams loading energy data into their own systems | Unvalidated data free for the first 25 sites. Validated data is paid per active site |
+| [Energy Data API](/energy-data/quickstart) (coming soon) | Reads your sites, billing periods, charges and prices | Data and engineering teams loading energy data into their own systems | Unvalidated data free for the first 25 sites. Validated data is paid per active site |
 | [Business electricity rates API](/rates/overview) | Compares market rates for any Australian postcode, network or NMI | Anyone comparing business electricity plans | Free, no API key |
 | [Bill extraction API](/quickstart) | Turns one energy bill into structured JSON | Developers building energy apps | 50 free credits, one per bill page |
 
@@ -76,7 +76,7 @@ Most bill reading products stop at line items. They tell you what a bill says. T
   </Accordion>
 
   <Accordion title="Can I load Termina data into Snowflake or BigQuery?">
-    Yes. The Energy Data API returns sites, billing periods, charges and prices that a scheduled loader can upsert into your data warehouse. A native connector is planned.
+    Yes, once the [Energy Data API](/energy-data/quickstart) launches. It will return sites, billing periods, charges and prices that a scheduled loader can upsert into your data warehouse. A native connector is planned.
   </Accordion>
 
   <Accordion title="Is there a free energy bill OCR API?">
