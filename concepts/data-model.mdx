@@ -1,0 +1,59 @@
+---
+title: "Energy data model: sites, billing periods, charges and prices"
+sidebarTitle: "Data model"
+description: "Termina structures energy data as four things: sites, billing periods, charges and prices. A site is identified by its NMI, ICP or MIRN, and every charge belongs to one of four categories."
+---
+
+Termina structures energy data as four things: a **site** has **billing periods**, each billing period has **charges**, and a site's current **prices** are derived from its charges.
+
+```mermaid
+flowchart LR
+  S[Site<br/>NMI, ICP or MIRN] -->|has many| B[Billing period<br/>one retailer, one date range]
+  B -->|has many| C[Charge<br/>retail, network, environmental or market]
+  S -->|has current| P[Prices<br/>per kWh and per kVA, with time windows]
+  C -.->|derived from| P
+```
+
+## Site
+
+A site is one supply point: one meter connection for one fuel. It is identified by the market identifier the network assigns, which never changes when the site changes retailer.
+
+| Identifier | Market | Fuel |
+| --- | --- | --- |
+| NMI (National Metering Identifier) | Australia | Electricity |
+| MIRN (Meter Installation Registration Number) | Australia | Gas |
+| ICP (Installation Control Point) | New Zealand | Electricity and gas |
+
+The site's current retailer is an attribute of the site, not part of its identity. See [Persistence across retailers](/concepts/persistence).
+
+## Billing period
+
+A billing period is the stretch of time one bill covers for one site, from one retailer. It holds the start and end dates, the retailer, the totals and the charges. A site that changes retailer part way through a month has two billing periods for that month.
+
+## Charge
+
+A charge is one line on a bill, with its quantity, rate and amount. Every charge is mapped to one standard category and name, whatever the retailer calls it, so you can compare charges across sites and retailers.
+
+| Category | What it pays for | Examples |
+| --- | --- | --- |
+| Retail | The energy and the retailer's service | Peak usage, off-peak usage, retail supply charge |
+| Network | Moving energy over the poles and wires | Network usage, network demand, network supply charge |
+| Environmental | Government schemes | Renewable energy certificates, state energy efficiency schemes |
+| Market | Running the wholesale market | Market operator fees, ancillary services |
+
+## Prices
+
+Prices are what a site pays now: per kWh and per kVA, with the time windows each one applies in. No single bill states them. Termina derives them from the site's charges.
+
+Prices are not the same as [business electricity rates](/rates/overview). Rates are market plans any business can compare. Prices are what your site pays.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Persistence across retailers" icon="link" href="/concepts/persistence">
+    How a site keeps one history when it changes retailer.
+  </Card>
+  <Card title="Energy bill validation" icon="shield-check" href="/concepts/validation">
+    How charges are classified, reconciled and checked.
+  </Card>
+</CardGroup>

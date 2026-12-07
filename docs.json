@@ -24,16 +24,17 @@
         "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting Started",
+            "group": "Get started",
             "pages": [
-              "index",
-              "quickstart"
+              "index"
             ]
           },
           {
-            "group": "Bill extraction API reference",
+            "group": "Concepts",
             "pages": [
-              "api-reference/bills/upload"
+              "concepts/data-model",
+              "concepts/persistence",
+              "concepts/validation"
             ]
           },
           {
@@ -41,7 +42,6 @@
             "pages": [
               "rates/overview",
               "rates/quickstart",
-              "rates/ai-agents",
               "rates/locations",
               "rates/methodology",
               "rates/buying-group-and-public-plans",
@@ -53,6 +53,20 @@
             "group": "Rates API reference",
             "pages": [
               "api-reference/rates/get-rates"
+            ]
+          },
+          {
+            "group": "Bill extraction API",
+            "pages": [
+              "bill-extraction/beyond-ocr",
+              "quickstart",
+              "api-reference/bills/upload"
+            ]
+          },
+          {
+            "group": "AI agents and MCP",
+            "pages": [
+              "rates/ai-agents"
             ]
           }
         ]
