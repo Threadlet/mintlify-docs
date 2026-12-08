@@ -9,9 +9,22 @@
   },
   "logo": {
     "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "dark": "/logo/dark.svg",
+    "href": "https://termina.com"
   },
   "favicon": "/favicon.svg",
+  "navbar": {
+    "links": [
+      {
+        "label": "Termina.com",
+        "href": "https://termina.com"
+      },
+      {
+        "label": "Pricing",
+        "href": "https://termina.com/pricing"
+      }
+    ]
+  },
   "api": {
     "openapi": "openapi.yaml"
   },
@@ -74,6 +87,61 @@
             "pages": [
               "rates/ai-agents"
             ]
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "Termina",
+        "items": [
+          {
+            "label": "Termina.com",
+            "href": "https://termina.com"
+          },
+          {
+            "label": "How it works",
+            "href": "https://termina.com/how-it-works"
+          },
+          {
+            "label": "Pricing",
+            "href": "https://termina.com/pricing"
+          },
+          {
+            "label": "About",
+            "href": "https://termina.com/about"
+          }
+        ]
+      },
+      {
+        "header": "Business electricity",
+        "items": [
+          {
+            "label": "Cheapest business electricity",
+            "href": "https://termina.com/cheapest-business-electricity"
+          },
+          {
+            "label": "Energy Data Model",
+            "href": "https://termina.com/platform/energy-data-model"
+          },
+          {
+            "label": "For AI assistants",
+            "href": "https://termina.com/ai"
+          }
+        ]
+      },
+      {
+        "header": "Company",
+        "items": [
+          {
+            "label": "Security",
+            "href": "https://termina.com/security"
+          },
+          {
+            "label": "Contact",
+            "href": "https://termina.com/contact"
           }
         ]
       }
